@@ -4,6 +4,32 @@ window.PoE2Wrapped.tabs = window.PoE2Wrapped.tabs || {};
 (function (ns) {
   const { num, esc, kpiCard, barChart, divRow, statPill } = ns;
 
+  // Cache for poe2_world_areas.json
+  let areaDict = window.PoE2Wrapped.areaDict || {};
+
+  // Load poe2_world_areas.json from the same folder
+  fetch('./poe2_world_areas.json')
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((data) => {
+      areaDict = data || {};
+      window.PoE2Wrapped.areaDict = areaDict;
+    })
+    .catch(() => {
+      // Silently fallback to raw keys if JSON is missing
+    });
+
+  // Helper to resolve raw zone keys to readable display names
+  function formatZone(rawKey) {
+    if (!rawKey) return 'Unknown';
+    const entry = areaDict[rawKey];
+    const displayName = typeof entry === 'string' ? entry : entry && entry.name;
+
+    if (displayName && displayName !== rawKey) {
+      return `<span title="${esc(rawKey)}">${esc(displayName)}</span>`;
+    }
+    return esc(rawKey);
+  }
+
   /* ---------------- TAB 3: MAPS & MECHANICS ---------------- */
   ns.tabs.tab3 = function (container, { scope }) {
     const d = scope.tab3_maps_mechanics || {};
@@ -32,7 +58,7 @@ window.PoE2Wrapped.tabs = window.PoE2Wrapped.tabs || {};
       maps
         .map((m) =>
           divRow({
-            titleHtml: `${esc(m.zone)} <span class="badge">Area Lv.${num(m.max_area_level)}</span>`,
+            titleHtml: `${formatZone(m.zone)} <span class="badge">Area Lv.${num(m.max_area_level)}</span>`,
             metaHtml: `Avg: ${esc(m.avg_duration_fmt || '—')} • Total: ${num(m.total_hours, 2)}h`,
             rightHtml: `
               <div class="row-stats">
@@ -72,7 +98,7 @@ window.PoE2Wrapped.tabs = window.PoE2Wrapped.tabs || {};
         .slice(0, 6)
         .map((z) =>
           divRow({
-            titleHtml: esc(z.zone),
+            titleHtml: formatZone(z.zone),
             rightHtml: `<span class="badge c-vaal">${num(z.deaths)} deaths</span>`
           })
         )
@@ -88,7 +114,7 @@ window.PoE2Wrapped.tabs = window.PoE2Wrapped.tabs || {};
             ? `• <em>"${esc(lastLine.line)}" — ${esc(lastLine.speaker)}</em>`
             : '';
           return divRow({
-            titleHtml: `<span class="c-vaal">${esc(item.zone)}</span> <span class="badge">${esc(item.char || '')}</span>`,
+            titleHtml: `<span class="c-vaal">${formatZone(item.zone)}</span> <span class="badge">${esc(item.char || '')}</span>`,
             metaHtml: `${esc(item.ts)} ${quote}`
           });
         })
