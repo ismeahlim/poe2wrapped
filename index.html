@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Path of Exile 2 — League Wrapped</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar & Global Controls -->
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">PATH OF EXILE 2 — WRAPPED</h1>
+        <div id="reportMeta" class="brand-sub">Drop Client.txt or a generated JSON file to inspect your league history</div>
+      </div>
+
+      <div id="globalControls" class="controls-bar hidden">
+        <div class="control-group">
+          <span class="control-label">Character Scope</span>
+          <select id="charSelect"></select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Event Confidence</span>
+          <div id="modeToggle" class="segmented">
+            <button type="button" data-mode="all" class="active">All Events</button>
+            <button type="button" data-mode="verified">Verified Only</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Data &amp; Export</span>
+          <div class="controls-actions">
+            <button type="button" id="reloadBtn" class="btn">Load File</button>
+            <button type="button" id="downloadReportBtn" class="btn">Export Report</button>
+            <button type="button" id="downloadEventsBtn" class="btn hidden">Export Events</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Unified Dropzone + Live Pipeline Progress -->
+    <div id="dropzone" class="dropzone">
+      <div id="dropzoneIdle">
+        <h2 class="poe-font">Drop Client.txt or Report JSON Here</h2>
+        <p>
+          Drag and drop your raw <strong>Client.txt</strong> log file (processed 100% locally in your browser),
+          <strong>poe2_events.json</strong>, or <strong>poe2_wrapped_report.json</strong>.
+        </p>
+
+        <div class="dropzone-hints">
+          <span class="badge">Client.txt (Raw Log)</span>
+          <span class="badge">poe2_events.json (v1.2)</span>
+          <span class="badge">poe2_wrapped_report.json (v2.0)</span>
+        </div>
+
+        <button type="button" id="pickFileBtn" class="btn btn-active">Select File</button>
+
+        <div class="path-helper">
+          <div class="path-helper-title">Where to find Client.txt on your PC</div>
+          <div class="path-row">
+            <span class="badge">Steam</span>
+            <code class="path-code">C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt</code>
+          </div>
+          <div class="path-row">
+            <span class="badge">Standalone</span>
+            <code class="path-code">C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt</code>
+          </div>
+        </div>
+      </div>
+
+      <div id="dropzoneProgress" class="pipeline-progress hidden">
+        <div class="poe-font pipeline-title" id="progressStage">Initializing Pipeline...</div>
+        <div class="progress-track pipeline-track">
+          <div id="progressFill" class="progress-fill pipeline-fill" style="width: 0%"></div>
+        </div>
+        <div class="pipeline-meta">
+          <span id="progressDetail">Preparing file stream...</span>
+          <span id="progressPct" class="c-rare">0%</span>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" accept=".txt,.json,text/plain,application/json" class="hidden" />
+    </div>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" class="hidden">
+      <nav id="tabsNav" class="tabs-nav">
+        <button type="button" class="tab-btn active" data-tab="tab1">1. League Wrapped</button>
+        <button type="button" class="tab-btn" data-tab="tab2">2. Journey &amp; Respecs</button>
+        <button type="button" class="tab-btn" data-tab="tab3">3. Maps &amp; Mechanics</button>
+        <button type="button" class="tab-btn" data-tab="tab4">4. The Graveyard</button>
+        <button type="button" class="tab-btn" data-tab="tab5">5. Hideout &amp; Co-op</button>
+        <button type="button" class="tab-btn" data-tab="tab6">6. NBA Analytics</button>
+        <button type="button" class="tab-btn" data-tab="tab7">7. Raw Explorer</button>
+      </nav>
+      <div id="tabContent"></div>
+    </main>
+  </div>
+
+  <!-- Stage 3 Shared UI Utilities -->
+  <script src="js/index-shared.js"></script>
+  <!-- Stage 4 Client-Side Pipeline Modules -->
+  <script src="js/parser-rules.js"></script>
+  <script src="js/parser-client-log.js"></script>
+  <script src="js/report-shared.js"></script>
+  <script src="js/report-builders.js"></script>
+  <!-- Stage 3 Tab Renderers & Core Orchestrator -->
+  <script src="js/index-tabs-progression.js"></script>
+  <script src="js/index-tabs-combat.js"></script>
+  <script src="js/index-tabs-social-analytics.js"></script>
+  <script src="js/decrypt.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>
